@@ -1,0 +1,75 @@
+// Memory Cleaner, derived from Mem Reduct.
+// Copyright (c) 2011-2025 Henry++
+
+#pragma once
+
+#include <windows.h>
+
+#define REDUCT_WORKING_SET 0x01
+#define REDUCT_SYSTEM_FILE_CACHE 0x02
+#define REDUCT_STANDBY_PRIORITY0_LIST 0x04
+#define REDUCT_STANDBY_LIST 0x08
+#define REDUCT_MODIFIED_LIST 0x10
+#define REDUCT_COMBINE_MEMORY_LISTS 0x20
+#define REDUCT_REGISTRY_CACHE 0x40
+#define REDUCT_MODIFIED_FILE_CACHE 0x80
+
+#define REDUCT_MASK_ALL (REDUCT_WORKING_SET | REDUCT_SYSTEM_FILE_CACHE | REDUCT_STANDBY_PRIORITY0_LIST | \
+	REDUCT_STANDBY_LIST | REDUCT_MODIFIED_LIST | REDUCT_COMBINE_MEMORY_LISTS | \
+	REDUCT_REGISTRY_CACHE | REDUCT_MODIFIED_FILE_CACHE)
+
+#define REDUCT_MASK_DEFAULT (REDUCT_WORKING_SET | REDUCT_SYSTEM_FILE_CACHE | REDUCT_STANDBY_PRIORITY0_LIST | \
+	REDUCT_REGISTRY_CACHE | REDUCT_COMBINE_MEMORY_LISTS | REDUCT_MODIFIED_FILE_CACHE)
+#define REDUCT_MASK_FREEZES (REDUCT_STANDBY_LIST | REDUCT_MODIFIED_LIST)
+#define MEMORY_CLEANER_OPERATION_COUNT 8
+
+typedef struct _MEMORY_CLEANER_SAMPLE
+{
+	ULONGLONG total_bytes;
+	ULONGLONG used_bytes;
+	ULONGLONG available_bytes;
+	DWORD error;
+} MEMORY_CLEANER_SAMPLE;
+
+typedef struct _MEMORY_CLEANER_OPERATION_RESULT
+{
+	ULONG mask;
+	NTSTATUS status;
+} MEMORY_CLEANER_OPERATION_RESULT;
+
+typedef struct _MEMORY_CLEANER_RESULT
+{
+	MEMORY_CLEANER_SAMPLE before;
+	MEMORY_CLEANER_SAMPLE after;
+	LONGLONG available_change_bytes;
+	BOOL available_change_valid;
+	ULONG succeeded_mask;
+	ULONG failed_mask;
+	ULONG skipped_mask;
+	ULONG operation_count;
+	MEMORY_CLEANER_OPERATION_RESULT operations[MEMORY_CLEANER_OPERATION_COUNT];
+} MEMORY_CLEANER_RESULT;
+
+typedef enum _MEMORY_CLEANER_STAGE
+{
+	MemoryCleanerSampleBefore,
+	MemoryCleanerClean,
+	MemoryCleanerSampleAfter,
+	MemoryCleanerFinished
+} MEMORY_CLEANER_STAGE;
+
+// The callback runs on the calling thread. An operation mask is supplied during cleaning.
+typedef VOID (CALLBACK *MEMORY_CLEANER_PROGRESS_CALLBACK)(
+	_In_opt_ PVOID context,
+	_In_ MEMORY_CLEANER_STAGE stage,
+	_In_ ULONG operation_mask,
+	_In_ ULONG completed,
+	_In_ ULONG total
+	);
+
+VOID memory_cleaner_run (
+	_In_ ULONG mask,
+	_In_opt_ MEMORY_CLEANER_PROGRESS_CALLBACK progress,
+	_In_opt_ PVOID context,
+	_Out_ MEMORY_CLEANER_RESULT* result
+	);

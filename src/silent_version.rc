@@ -1,0 +1,38 @@
+// RamCleaner, derived from Mem Reduct.
+// Copyright (c) 2011-2025 Henry++
+
+#include <winver.h>
+#include "app.h"
+
+#define RAM_CLEANER_NAME L"RamCleaner"
+#define RAM_CLEANER_VERSION L"0.1.0"
+#define RAM_CLEANER_VERSION_RES 0,1,0,0
+
+1 VERSIONINFO
+ FILEVERSION RAM_CLEANER_VERSION_RES
+ PRODUCTVERSION RAM_CLEANER_VERSION_RES
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments", L"Derived from Mem Reduct. Upstream copyright " APP_COPYRIGHT
+            VALUE "FileDescription", RAM_CLEANER_NAME
+            VALUE "FileVersion", RAM_CLEANER_VERSION
+            VALUE "InternalName", RAM_CLEANER_NAME
+            VALUE "LegalCopyright", L"Farewell"
+            VALUE "OriginalFilename", RAM_CLEANER_NAME L".exe"
+            VALUE "ProductName", RAM_CLEANER_NAME
+            VALUE "ProductVersion", RAM_CLEANER_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
